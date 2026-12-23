@@ -1,23 +1,23 @@
 """Write the one-line elevator excuse to entry.txt.
 
-The joke is built in two beats. Beat one is a machine reading, not a
-comedian setup: the elevator stops between floors 6 and 7 and reports
-its own load sensor at 1,200 pounds while counting eight passengers.
-Beat two lands late, in the back half of the line: the arithmetic
-implies a ninth passenger, and the elevator is simply waiting for
-that ninth passenger to confess. The grudge is petty and specific to
-this machine, its sensor, its count, and the people it is accusing.
+The joke is built in two beats. Beat one is a machine fault, not a
+comedian setup: the elevator stops six inches below floor 9 and
+reports that Mrs. Chen has stepped over its leveling gap 300 times
+while calling it close enough. Beat two lands late, in the back
+half of the line: today the elevator made that gap a curb. The
+grudge is petty and specific to this machine, its leveling, its
+count, and the one passenger it is finally answering.
 """
 
 import os
 from pathlib import Path
 
 LINE = (
-    "I stopped between 6 and 7 because my load sensor says 1,200 "
-    "pounds, I count eight of you, and I am waiting for the ninth "
-    "to confess."
+    "I stopped six inches below 9 because Mrs. Chen has stepped "
+    "over my leveling gap 300 times calling it close enough, so "
+    "today I made it a curb."
 )
-EXPECTED_LENGTH = 132
+EXPECTED_LENGTH = 141
 
 
 def validate(line):
@@ -38,15 +38,21 @@ def validate(line):
         raise ValueError("line is not a single line")
     if line.encode("utf-8").decode("utf-8") != line:
         raise ValueError("line does not round-trip as UTF-8")
-    if not line.endswith(".") or line.count(".") != 1:
-        raise ValueError("line must end with exactly one full stop")
+    if not line.endswith(".") or line.count(".") != 2:
+        raise ValueError("line must carry only the Mrs. stop and final stop")
+    if line.count("Mrs. Chen") != 1:
+        raise ValueError("line must name Mrs. Chen exactly once")
     if chr(34) in line or chr(39) in line:
         raise ValueError("line must not carry quotation marks")
-    if not line.startswith("I stopped between 6 and 7 because my "):
+    if line.count(" because ") != 1:
+        raise ValueError("line must carry exactly one excuse clause")
+    if chr(33) in line or chr(63) in line:
+        raise ValueError("line must stay a flat machine statement")
+    if not line.startswith("I stopped six inches below 9 because Mrs. Chen "):
         raise ValueError("line must open as the elevator excusing itself")
-    if "load sensor says 1,200 pounds" not in line:
-        raise ValueError("line lost its measured machine reading")
-    if not line.endswith("waiting for the ninth to confess."):
+    if "leveling gap 300 times" not in line:
+        raise ValueError("line lost its measured machine grudge")
+    if not line.endswith("today I made it a curb."):
         raise ValueError("line lost its late punchline")
 
 
